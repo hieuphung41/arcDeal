@@ -26,12 +26,21 @@ export function useTx() {
   const [error, setError] = useState<string | null>(null);
   const [lastHash, setLastHash] = useState<`0x${string}` | null>(null);
 
-  async function send(label: string, args: WriteArgs, { askFirst = false } = {}): Promise<`0x${string}` | null> {
+  async function send(
+    label: string,
+    args: WriteArgs,
+    { askFirst = false, onSubmitted }: { askFirst?: boolean; onSubmitted?: (hash: `0x${string}`) => void } = {},
+  ): Promise<`0x${string}` | null> {
     setError(null);
     setPending(label);
     try {
       if (askFirst) {
-        const call = args as unknown as { abi: Abi; address: `0x${string}`; functionName: string; args?: readonly unknown[] };
+        const call = args as unknown as {
+          abi: Abi;
+          address: `0x${string}`;
+          functionName: string;
+          args?: readonly unknown[];
+        };
         try {
           await publicClient!.simulateContract({ ...call, account });
         } catch (e) {
@@ -41,8 +50,10 @@ export function useTx() {
       }
       const hash = await writeContractAsync(args);
       setLastHash(hash);
+      onSubmitted?.(hash);
       const receipt = await publicClient!.waitForTransactionReceipt({ hash });
-      if (receipt.status !== "success") throw new Error(lang === "vi" ? "Giao dịch bị từ chối trên chuỗi." : "Transaction reverted on-chain.");
+      if (receipt.status !== "success")
+        throw new Error(lang === "vi" ? "Giao dịch bị từ chối trên chuỗi." : "Transaction reverted on-chain.");
       await queryClient.invalidateQueries();
       return hash;
     } catch (e) {

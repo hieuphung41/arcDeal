@@ -1,5 +1,6 @@
 "use client";
 
+import {RequestReference} from "./payment-links/RequestReference";
 import Link from "next/link";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { pad, parseEventLogs, toHex, zeroAddress } from "viem";
@@ -413,6 +414,7 @@ export function DealDetail({ id }: { id: string }) {
             </span>
           ))}
         </p>
+        <RequestReference description={d.description} id={id} />
         {d.description && <p className="max-w-[70ch] whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{d.description}</p>}
       </div>
 
